@@ -14,7 +14,39 @@ Element classes may require specific data to be constructed. If present, data ob
 
 These methods are listed in order of general priority. For example, if a data object implements Keyed, its `key` method will be used to supply the key; its annotation value (if any) will be ignored. Data objects that do not implement Keyed will need to be annotated with @ElementData regardless of if it is used to supply the key itself (for example, if the key is inferred from the declaring element class).
 
-If an element class requires specific data, it must provide a ConfigProcessor. This can be done through a "processor method". A processor method is a `public static` method declared on an element class that returns an object assignable to ConfigProcessor. The processor method annotated with @ProcessorMethod. There may only be 0 or 1 processor methods on a given element object. Additionally, there may only be 0 processor methods if the element object does not require any data. 
+If an element class requires specific data, it must provide a ConfigProcessor. This can be done through a "processor method". A processor method is a `public static` method declared on an element class that returns an object assignable to ConfigProcessor, and takes no parameters. The processor method must additionally be annotated with @ProcessorMethod. There may only be 0 or 1 processor methods on a given element object. Additionally, there may only be 0 processor methods if the element object does not require any data. 
+
+```java
+@ElementModel("example")
+public class Example {
+    // The name of this method is not important, it can be anything
+    @ProcessorMethod
+    public static ConfigProcessor<?> processor() {
+        return new ConfigProcessor<>() {
+            @Override
+            public Data dataFromElement(ConfigElement element) throws ConfigProcessException {
+                int value = element.getNumberOrThrow("value);
+                return new Data(value);
+            }
+
+            @Override
+            public ConfigElement elementFromData(Data data) throws ConfigProcessException {
+                ConfigNode node = new LinkedConfigNode(1);
+                node.putNumber(data.value);
+                return node;
+            }
+        }
+    }
+
+    /*
+    Constructor/factory method omitted for brevity
+    */
+
+    @ElementData
+    public record Data(int value) {}
+}
+```
+*Example of a simple processor method.*
 
 Each element object may require a maximum of 1 data object. If an element object does not declare an explicit factory method (more on that later), it might have to annotate its data constructor parameter with @ElementData. This is *only* required when the data object is *not* itself annotated with @ElementData.
 
