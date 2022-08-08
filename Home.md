@@ -80,6 +80,7 @@ public class Example {
     ... ConfigProcessor method omitted for brevity
     */
 
+    // ElementData annotation necessary for this parameter
     @FactoryMethod 
     public Example (@ElementData Data data) {
         //...
@@ -107,5 +108,80 @@ Factory constructors are a more concise way of supplying a factory. Factory cons
 
 ## Dependencies
 
-In addition to data, element objects may require *dependencies*. Dependencies may be of any type. They also have a name attached to them.  
+In addition to data, element objects may require *dependencies*. Dependencies may be of any type. They are identified using two keys: a "type" key (always present) and a "name" key (optionally present). When using a constructor factory, dependency parameters must be annotated with @ElementDependency.
 
+```java
+@ElementModel("example")
+public class Example {
+    @FactoryMethod 
+    public Example (@ElementDependency("string") String dependency) {
+        //...
+    }
+}
+```
+*When constructing this element, the DependencyProvider passed to the ElementBuilder will be used to supply a dependency whose type is named "string"*
+
+When using custom dependencies, it's possible to put the @ElementDependency annotation on the custom dependency object class. In this case, it is not necessary to include the annotation in the constructor factory.
+
+### Dependency Modules
+
+ModuleDependencyProvider is a DependencyProvider implementation capable of supplying dependencies through accessor methods present on DependencyModule implementations. These accessor methods, which must be publicly accessible, and may (but are not required to) be `static`, are denoted with @DependencySupplier annotations. This annotation's value specifies the *type key* for the dependency provided by the accessor method.
+
+```java
+// DependencyModule is a marker interface
+public class Module implements DependencyModule {
+    @DependencySupplier("string")
+    public static void supplyString() {
+        return "test";
+    }
+}
+```
+*A DependencyModule that, when used to create a ModuleDependencyProvider, might be used to supply the "string" dependency for the previous example element*
+
+By default, accessor methods are invoked whenever the dependency is needed to construct an element object. This behavior can be changed by supplying the @Memoize annotation to the accessor method.
+
+```java
+public class Module implements DependencyModule {
+    @DependencySupplier("string") 
+    @Memoize 
+    public static void supplyString() { //this method will be called only once
+        return "test";
+    }
+}
+```
+*Example usage of the @Memoize annotation*
+
+When @Memoize is used, the method will only be called once, and its value will be cached by the ModuleDependencyProvider instance, and saved for future use. 
+
+Supplier methods can, optionally, accept Key objects as arguments. 
+
+```java
+public class Module implements DependencyModule {
+    @DependencySupplier("string") 
+    @Memoize 
+    public static void supplyNamedString(Key key) {
+        return "test";
+    }
+}
+```
+*A supplier method that takes a key*
+
+When elements request dependencies of a specific name, the name key will be passed to the dependency supplier method. 
+
+Parameterized dependency suppliers annotated with @Memoize behave differently than parameterless methods: the supplier will be called *once per unique key*, and the results will be cached by the ModuleDependencyProvider. 
+
+Names can be specified in the constructor parameter annotation, or passed directly to the DependencyProvider when called from an explicit factory.
+
+```java
+@ElementModel("example")
+public class Example {
+    //grabs a dependency under type key "string" and name "name"
+    @FactoryMethod 
+    public Example (@ElementDependency("string", "name") String dependency) {
+        //...
+    }
+}
+```
+*Dependency annotation using a specific name*
+
+It is considered an error to supply a name when the supplier does not accept one (is parameterless). Likewise, it is an error to *not* supply a valid key when the supplier accepts one (has exactly one parameter of type Key). 
