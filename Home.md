@@ -103,6 +103,9 @@ Element objects must expose a way to construct themselves. This can be done in o
 
 The explicit factory method takes precedence over the factory constructor, if both are present. The factory method, if present, must be declared on the element class, `public static`, and return something assignable to `ElementFactory`. Additionally, the second type parameter must be assignable to the element type. There may not be more than 1 factory method.
 
-Factory constructors are a more concise way of supplying a factory. Factory constructors must be publicly accessible and annotated with `@FactoryMethod`. There may only be one factory constructor. For element objects that have no data or dependencies, the factory constructor may require no parameters. However, an element object that has a valid ProcessorMethod *must* supply an appropriate data parameter.
+Factory constructors are a more concise way of supplying a factory. Factory constructors must be publicly accessible and annotated with @FactoryMethod. There may only be one factory constructor. For element objects that have no data or dependencies, the factory constructor may require no parameters. However, an element object that has a valid ProcessorMethod *must* supply an appropriate data parameter.
 
+## Dependencies
+
+In addition to data, element objects may require *dependencies*. Dependencies may be of any type. They also have a name attached to them.  
 
