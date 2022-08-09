@@ -185,3 +185,69 @@ public class Example {
 *Dependency annotation using a specific name*
 
 It is considered an error to supply a name when the supplier does not accept one (is parameterless). Likewise, it is an error to *not* supply a valid key when the supplier accepts one (has exactly one parameter of type Key). 
+
+### Composite Dependencies
+
+Composite dependencies are considered a special kind of dependency, although they do not come from a dependency provider. An element has a composite dependency when it depends on *another element object*. Element provides shorthand that allows users to more easily create these types of relationships. 
+
+A dependency may be annotated with @Composite to indicate that it is a composite dependency.
+
+```java
+@ElementModel("nested")
+public class Nested {
+    private final NestedChild child;
+
+    @FactoryMethod
+    public Nested(@Composite NestedChild child) {
+        this.child = child;
+    }
+}
+
+@ElementModel("nested_child")
+public class NestedChild {
+    @FactoryMethod
+    public NestedChild() {}
+}
+```
+*A simple example of one element depending on another*
+
+If the child element has data, that data must be provided by the parent element's data when using a constructor factory. This can be done using the @CompositeData annotation, and also indicating the name of the composite element. When not explicitly provided by the @Composite annotation, this name is the type name provided by @ElementModel. 
+
+```java
+@ElementModel("nested_data")
+public static class NestedData {
+    private final Data data;
+    private final NestedDataChild child;
+
+    @FactoryMethod
+    public NestedData(Data data, @Composite NestedDataChild child) {
+        this.data = data;
+        this.child = child;
+    }
+
+    /*
+    ConfigProcessor omitted for brevity
+    */
+
+    @ElementData
+    public record Data(int topLevel, @CompositeData("nested_data_child") NestedDataChild.Data childData) {}
+}
+
+@ElementModel("nested_data_child")
+public static class NestedDataChild {
+    private final Data data;
+
+    @FactoryMethod
+    public NestedDataChild(Data data) {
+        this.data = data;
+    }
+
+    /*
+    ConfigProcessor omitted for brevity
+    */
+
+    @ElementData
+    public record Data(int lowLevel) {}
+}
+```
+*An example of a parent element with a composite dependency, both having their own data*
