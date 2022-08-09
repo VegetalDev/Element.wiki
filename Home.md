@@ -131,7 +131,7 @@ ModuleDependencyProvider is a DependencyProvider implementation capable of suppl
 // DependencyModule is a marker interface
 public class Module implements DependencyModule {
     @DependencySupplier("string")
-    public static void supplyString() {
+    public static String supplyString() {
         return "test";
     }
 }
@@ -144,7 +144,7 @@ By default, accessor methods are invoked whenever the dependency is needed to co
 public class Module implements DependencyModule {
     @DependencySupplier("string") 
     @Memoize 
-    public static void supplyString() { //this method will be called only once
+    public static String supplyString() { //this method will be called only once
         return "test";
     }
 }
@@ -159,7 +159,7 @@ Supplier methods can, optionally, accept Key objects as arguments.
 public class Module implements DependencyModule {
     @DependencySupplier("string") 
     @Memoize 
-    public static void supplyNamedString(Key key) {
+    public static String supplyNamedString(Key key) {
         return "test";
     }
 }
